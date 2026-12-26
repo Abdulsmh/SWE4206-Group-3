@@ -103,22 +103,24 @@ Tips and plans can take a while on a laptop, so show the loading message until t
 | 503 | `MODEL_UNAVAILABLE` |
 | 504 | `MODEL_TIMEOUT` |
 
-## For the database
+## Exam data
 
-`data/exams.sample.json` holds **sample data** until PostgreSQL is ready. To replace it, write a repository with one method:
+Without `DATABASE_URL`, the API uses the **sample data** in `data/exams.sample.json`. To use PostgreSQL:
 
-```js
-findByCode(code) // -> Promise<{ code, title, date, time, venue, topics } | null>
-```
+1. Create an empty database, e.g. `CREATE DATABASE exam_assistant;`
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`:
+   `postgres://USER:PASSWORD@localhost:5432/exam_assistant`
+   (write special characters in the password in URL form, e.g. `@` as `%40`).
+3. Run `npm run db:setup`. It creates the tables from `exam_assistant.sql` and adds the sample exams.
+   Courses that are already there are left alone.
+4. Run `npm start`. It should print `Exam data from: PostgreSQL`.
 
-and use it in `src/server.js` in place of `createJsonExamRepository`. Nothing else needs to change.
+When adding real exams:
 
-- `code` arrives in upper case with no spaces or hyphens (`SWE4206`). If codes are stored as `SWE 4206`, remove the
-  space in the query before comparing.
-- `date` must be a `"YYYY-MM-DD"` string. The `pg` package turns `DATE` columns into JavaScript `Date` objects, which can
-  shift by a day, so select it with `to_char(exam_date, 'YYYY-MM-DD') AS date`.
-- `time` and `venue` are text, shown exactly as stored.
-- `topics` is a non-empty array of text. Tips and plans are built from it.
+- Store course codes in upper case with no spaces or hyphens (`SWE4206`), or they will not be found.
+- A course needs a row in `exams`, otherwise students are told it was not found.
+- Add topics where possible. Without them, tips and plans are based on the course title only.
+- Time and venue are shown exactly as stored.
 
 ## How the model is used
 

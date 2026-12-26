@@ -50,9 +50,12 @@ const TIPS_MESSAGES = [
   }),
 ];
 
+/** The course title stands in when no topics are listed for a course. */
+const topicsOf = (exam) => (exam.topics.length > 0 ? exam.topics : [exam.title]);
+
 /** @returns {Promise<{preparation: string[], revision: string[]}>} */
 export function generateTips(model, exam, question) {
-  const prompt = `Course: ${exam.title}\nTopics: ${exam.topics.join('; ')}\nQuestion: ${question}`;
+  const prompt = `Course: ${exam.title}\nTopics: ${topicsOf(exam).join('; ')}\nQuestion: ${question}`;
   return model.generateJson(
     [...TIPS_MESSAGES, user(prompt)],
     TIPS_SCHEMA,
@@ -86,7 +89,7 @@ const ACTIVITIES_MESSAGES = [
  */
 export async function generateTopicActivities(model, exam) {
   const results = [];
-  for (const topic of exam.topics) {
+  for (const topic of topicsOf(exam)) {
     const reply = await model.generateJson(
       [...ACTIVITIES_MESSAGES, user(`Course: ${exam.title}\nTopic: ${topic}`)],
       ACTIVITIES_SCHEMA,

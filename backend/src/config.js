@@ -19,5 +19,6 @@ export const config = {
   modelUrl: (env.MODEL_URL || 'http://127.0.0.1:8080').replace(/\/+$/, ''),
   modelName: env.MODEL_NAME || 'GRAFT-1B-Agentic',
   modelTimeoutMs: positiveInt('MODEL_TIMEOUT_MS', 120_000),
+  databaseUrl: env.DATABASE_URL || null,
   examDataFile: path.resolve(backendRoot, env.EXAM_DATA_FILE || 'data/exams.sample.json'),
 };
