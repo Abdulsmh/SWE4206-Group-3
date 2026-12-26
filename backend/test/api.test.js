@@ -9,8 +9,15 @@ import { createModelClient } from '../src/modelClient.js';
 const dataFile = new URL('../data/exams.sample.json', import.meta.url);
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 
-const TIPS = { preparation: ['Review Git branches.'], revision: ['Compare two licences.'] };
-const ACTIVITIES = { learn: 'Learn it.', practise: 'Practise it.', recall: 'Recall it.' };
+const TIPS = {
+  preparation: ['Draw a branch diagram for a small project.'],
+  revision: ['Compare the MIT and GPL licences in a table.'],
+};
+const ACTIVITIES = {
+  learn: 'Write a short definition of each term.',
+  practise: 'Resolve a merge conflict in a test repository.',
+  recall: 'Close your notes and explain the topic aloud.',
+};
 
 let api, base, fakeModel, modelUrl, modelReply, modelRequests, today;
 
@@ -180,7 +187,8 @@ test('a bad model reply is retried once, then reported', async (t) => {
   modelReply = (req, res) => sendContent(res, modelRequests.length === 1 ? '{"prepar' : JSON.stringify(TIPS));
   assert.equal((await chat('tips for SWE4206')).status, 200);
   modelRequests = [];
-  modelReply = (req, res) => sendContent(res, '{}');
+  const leaked = { ...TIPS, revision: ['Practise this <tool_call></tool_call> until you can do it.'] };
+  modelReply = (req, res) => sendContent(res, JSON.stringify(leaked));
   const { status, body } = await chat('tips for SWE4206');
   assert.equal(status, 502);
   assert.equal(body.error.code, 'MODEL_BAD_RESPONSE');
